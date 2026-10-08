@@ -38,7 +38,7 @@ An allowlist records a local decision at one authorization server. It does not s
 
 ### How does it differ from OpenID Federation trust marks?
 
-[OpenID Federation](https://openid.net/specs/openid-federation-1_0.html) conveys trust through chains that both parties join, and the metadata a consumer applies is derived by policy along the chain. A software statement needs no federation: each authorization server configures the issuers it trusts. And because a statement binds the document's exact bytes, the reviewed document is the metadata. The two can work together, with a federation supplying issuer trust; the [Federation sketch](https://github.com/mcguinness/draft-mcguinness-oauth-software-statement-issuance/blob/main/openid-federation-sketch.md) describes how. Deployments that already operate a federation may find its own mechanisms sufficient.
+[OpenID Federation](https://openid.net/specs/openid-federation-1_0.html) conveys trust through chains that both parties join, and the metadata a consumer applies is derived by policy along the chain. A software statement needs no federation: each authorization server configures the issuers it trusts. And because a statement binds the document's exact bytes, the reviewed document is the metadata. The two can work together, with a federation supplying issuer trust; the [Federation sketch](https://github.com/mcguinness/draft-mcguinness-oauth-software-statement-issuance/blob/main/sketches/openid-federation-sketch.md) describes how. Deployments that already operate a federation may find its own mechanisms sufficient.
 
 ### How does it relate to Attestation-Based Client Authentication?
 
