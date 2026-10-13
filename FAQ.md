@@ -76,7 +76,7 @@ Not to impersonate the client. A confidential client must prove possession of a 
 
 ### What about desktop and native apps that redirect to localhost?
 
-Another application on the same device can listen on a loopback redirect, so no review can be attributed to the application presenting it. CIMD notes the same impersonation risk. For such clients a statement is review-only: the authorization server treats the client as unreviewed and does not present the review to users as an assurance. Clients with `https` redirection URIs on a non-loopback host are bound as described above.
+Another application on the same device can listen on a loopback redirect, so no review can be attributed to the application presenting it. RFC 8252 (Section 8.6) describes the same impersonation risk for native apps, and names claimed `https` redirects as one measure that can prove a native client's identity. For such clients a statement is review-only: the authorization server treats the client as unreviewed and does not present the review to users as an assurance. Clients with `https` redirection URIs on a non-loopback host are bound as described above.
 
 ### Why does a statement carry no client metadata, when RFC 7591 says a statement asserts metadata?
 
