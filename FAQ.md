@@ -22,19 +22,20 @@ A signed JWT, issued by a party an authorization server trusts, that names a cli
 | [CIMD Software Statement Registration](https://mcguinness.github.io/draft-mcguinness-oauth-software-statement-issuance/draft-mcguinness-oauth-cimd-sw-stmt-registration.html) | Consuming a statement in an RFC 7591 registration, bounding the registration by the statement's expiry, and renewing it | Authorization servers that register clients dynamically |
 | [CIMD Software Statement Issuance](https://mcguinness.github.io/draft-mcguinness-oauth-software-statement-issuance/draft-mcguinness-oauth-cimd-sw-stmt-issuance.html) | How a client obtains a statement: token exchange, a redirect flow, and asynchronous review | Issuers that want an interoperable issuance flow |
 | [CIMD Software Statement Status](https://mcguinness.github.io/draft-mcguinness-oauth-software-statement-issuance/draft-mcguinness-oauth-cimd-sw-stmt-status.html) | Token Status List as one way to withdraw a statement before it expires, with optional Shared Signals events so that servers check sooner | Deployments that withdraw reviews before they expire |
+| [CIMD Software Statement Attested Keys](https://mcguinness.github.io/draft-mcguinness-oauth-software-statement-issuance/draft-mcguinness-oauth-cimd-sw-stmt-attested.html) | An extension in which an attester the authorization server trusts vouches for an installation's key, so a native application with loopback redirects can be admitted through PAR | Deployments admitting native applications, typically on managed devices |
 | [Reviewed Client Software](https://github.com/mcguinness/draft-mcguinness-oauth-software-statement-issuance/blob/main/mcp/reviewed-client-software.mdx) | A profile of the statement draft for Model Context Protocol authorization servers | MCP deployments |
 
 Only the first is required. The others are optional and depend on it, not the other way round.
 
 ### What is the status of the drafts?
 
-They are individual Internet-Drafts in preparation and have not yet been submitted to the IETF. The statement and registration drafts are planned for submission; the issuance and status drafts are working drafts for now. The editor's copies are rebuilt from this repository on every change. The MCP profile is written for proposal to MCP's authorization extensions repository. There are no deployments yet.
+They are individual Internet-Drafts in preparation and have not yet been submitted to the IETF. The statement and registration drafts are planned for submission; the issuance, status, and attested-keys drafts are working drafts for now. The editor's copies are rebuilt from this repository on every change. The MCP profile is written for proposal to MCP's authorization extensions repository. There are no deployments yet.
 
 ## How it compares
 
 ### Isn't this just CIMD with an allowlist?
 
-An allowlist records a local decision at one authorization server. It does not say which version of the document was approved, it does not travel to other servers, and it cannot be withdrawn anywhere but locally. A statement binds the review to the exact bytes reviewed, is accepted wherever its issuer is trusted, and can be withdrawn before it expires, for example through a status list. CIMD already permits a software statement to accompany a Client ID Metadata Document (Section 4.3), without defining what one asserts or how a server uses it. These drafts define that.
+An allowlist records a local decision at one authorization server. It does not say which version of the document was approved, it does not travel to other servers, and it cannot be withdrawn anywhere but locally. A statement binds the review to the exact bytes reviewed, is accepted wherever its issuer is trusted, and can be withdrawn before it expires, for example through a status list. CIMD already allows a software statement inside the document (Section 4.3), but a statement there cannot bind the review to the bytes that carry it, since its digest would have to cover itself. These drafts keep the statement outside the document and define what it asserts and how a server enforces it.
 
 ### How does it differ from OpenID Federation trust marks?
 
@@ -42,11 +43,11 @@ An allowlist records a local decision at one authorization server. It does not s
 
 ### How does it relate to Attestation-Based Client Authentication?
 
-[Attestation-Based Client Authentication](https://datatracker.ietf.org/doc/draft-ietf-oauth-attestation-based-client-auth/) attests a running client instance and the key it holds. A software statement attests client software and the metadata a reviewer evaluated. They differ in what they speak for, who signs them, and how long they last, and a deployment can use both: one says what is running, the other says whether anyone approved it.
+[Attestation-Based Client Authentication](https://datatracker.ietf.org/doc/draft-ietf-oauth-attestation-based-client-auth/) attests a running client instance and the key it holds. A software statement attests a reviewed client configuration: the metadata document a reviewer evaluated. They differ in what they speak for, who signs them, and how long they last, and a deployment can use both: one says what is running, the other says whether anyone approved its client configuration. The attested-keys draft combines them, binding a reviewed configuration to an installation's attested key.
 
 ### Doesn't the enterprise identity provider already decide which clients are allowed?
 
-When a user is present, an enterprise identity provider can decide per grant whether a user may use a client, for example through an identity assertion grant as MCP's Enterprise-Managed Authorization does. That decision does not cover a client acting with no user present, does not carry a review from one server to the next, and does not notice when the client's metadata changes. A statement answers a different question: who reviewed this software, and against which bytes. The two compose on the same request.
+When a user is present, an enterprise identity provider can decide per grant whether a user may use a client, for example through an identity assertion grant as MCP's Enterprise-Managed Authorization does. That decision does not cover a client acting with no user present, does not carry a review from one server to the next, and does not notice when the client's metadata changes. A statement answers a different question: who reviewed this client configuration, and against which bytes. The two compose on the same request.
 
 ### How does it relate to the software statements used in UK Open Banking and Australia's Consumer Data Right?
 
@@ -58,13 +59,17 @@ Those ecosystems show that a central issuer's decision, consumed by many unrelat
 
 So that what an authorization server applies is exactly what the issuer reviewed. Any change to the document, however small, produces a different digest and is detected. A digest over a canonicalized form, or a review of selected members only, are left as possible extensions.
 
+### Does a statement vouch for the software itself?
+
+No. A statement approves an OAuth client configuration: the redirection URIs, keys, grant types, and scope in the client's metadata document. It does not attest the software's code, dependencies, or behavior, which can change while the document stays the same. Assurance about the software itself comes from the reviewer's process and, where available, attestation of the running instance. The drafts also do not address prompt injection, misuse of tools, or what an admitted client does with the access it is granted.
+
 ### What happens when a client changes its metadata document?
 
 Existing statements stop matching. At request time, the authorization server either rejects the request or treats the client as one it has not reviewed, as its policy decides; it never treats the changed document as reviewed. The client needs a new statement over the new document. Because the issuer reviews the document it fetches, there is always a gap between publishing a change and receiving the new statement, and the drafts say so.
 
 ### How is a review withdrawn?
 
-The statement draft defines what a withdrawal does, not how it is published, so issuers and authorization servers can use whichever mechanism they support. Once an authorization server learns of a withdrawal, it stops admitting the client on that statement and ends refresh for grants the statement opened, until the mechanism reports otherwise. Expiry is the backstop: a statement lapses at its expiry whether or not any mechanism is in use. The CIMD Software Statement Status draft defines one mechanism: [Token Status List](https://datatracker.ietf.org/doc/draft-ietf-oauth-status-list/), which authorization servers resolve, with optional Shared Signals events that tell them to check sooner.
+The statement draft defines what a withdrawal does, not how it is published, so issuers and authorization servers can use whichever mechanism they support. Once an authorization server learns of a withdrawal, it stops admitting the client on that statement and refuses refresh for grants the statement opened unless the client supplies a replacement, until the mechanism reports otherwise. Expiry is the backstop for new admissions: a statement lapses at its expiry whether or not any mechanism is in use. For grants already open, a server can require a current statement on refresh, and the statement draft recommends doing so once the recorded statement has expired. Access tokens already issued run to their own expiry either way. The CIMD Software Statement Status draft defines one mechanism: [Token Status List](https://datatracker.ietf.org/doc/draft-ietf-oauth-status-list/), which authorization servers resolve, with optional Shared Signals events that tell them to check sooner.
 
 ### How does a statement reach the authorization server?
 
@@ -72,11 +77,11 @@ In one of two ways. The client can present it in a token request or a pushed aut
 
 ### Can a stolen or copied statement be misused?
 
-Not to impersonate the client. A confidential client must prove possession of a key its reviewed document carries. A public client with `https` redirection URIs is bound by them, together with PKCE and a DPoP key, so an authorization code only reaches the reviewed redirect. A statement can be used at registration only if its issuer says so, and an optional audience claim limits which servers accept it.
+Within limits the drafts state. A confidential client must prove possession of a key its reviewed document carries, so a copy alone admits nothing. A public client with `https` redirection URIs is bound by them, together with PKCE and a DPoP key, so another user's authorization code reaches only the reviewed redirect. A party that controls its own user agent, or authorizes with its own account, can still complete a grant under a public client's statement, which is the native-app impersonation risk RFC 8252 (Section 8.6) describes. At registration a statement is a bearer artifact, so it is usable there only if its issuer permits registration, and an optional audience claim limits which servers accept it.
 
 ### What about desktop and native apps that redirect to localhost?
 
-Another application on the same device can listen on a loopback redirect, so no review can be attributed to the application presenting it. RFC 8252 (Section 8.6) describes the same impersonation risk for native apps, and names claimed `https` redirects as one measure that can prove a native client's identity. For such clients a statement is review-only: the authorization server treats the client as unreviewed and does not present the review to users as an assurance. Clients with `https` redirection URIs on a non-loopback host are bound as described above.
+Another application on the same device can listen on a loopback redirect, so no review can be attributed to the application presenting it. RFC 8252 (Section 8.6) describes the same impersonation risk for native apps, and names claimed `https` redirects as one measure that can prove a native client's identity. For such clients a statement is review-only: the authorization server treats the client as unreviewed and does not present the review to users as an assurance. Clients with `https` redirection URIs on a non-loopback host are bound as described above. The attested-keys draft admits a loopback application where an attester the authorization server trusts vouches for the installation's key, which is available today mainly on managed devices.
 
 ### Why does a statement carry no client metadata, when RFC 7591 says a statement asserts metadata?
 
@@ -84,7 +89,7 @@ A statement asserts metadata by reference, through the digest, rather than by va
 
 ### What do the drafts depend on?
 
-The statement and registration drafts depend on the OAuth working group drafts for Client ID Metadata Documents and the Identity Assertion Authorization Grant (used only for the `aud_tenant` claim), plus published RFCs including RFC 7591, RFC 8414, RFC 9126, and RFC 9449. Token Status List is a dependency of the status draft only, and Deferred Token Response of the issuance draft only.
+The statement and registration drafts depend on the OAuth working group drafts for Client ID Metadata Documents and the Identity Assertion Authorization Grant (used only for the `aud_tenant` claim), plus published RFCs including RFC 7591, RFC 8414, RFC 9126, and RFC 9449. Token Status List is a dependency of the status draft only, Deferred Token Response of the issuance draft only, and Attestation-Based Client Authentication of the attested-keys draft only.
 
 ## Deployment
 
@@ -98,11 +103,11 @@ A configured list of trusted issuers, each with its statement key set and the cl
 
 ### What does a client need to do?
 
-Host its Client ID Metadata Document as CIMD already requires, and obtain a statement from an issuer. To use pull, it publishes its statements at the URL its document names and replaces them before they expire. A confidential client authenticates with a key its document carries, as CIMD clients using `private_key_jwt` already do.
+Host its Client ID Metadata Document as CIMD already requires, declaring `token_endpoint_auth_method`, which the statement draft requires of a reviewed document, and obtain a statement from an issuer. To use pull, it publishes its statements at the URL its document names and replaces them before they expire. A confidential client authenticates with a key its document carries, as CIMD clients using `private_key_jwt` already do.
 
 ### How does this apply to MCP?
 
-MCP identifies clients by Client ID Metadata Document and has deprecated dynamic client registration, so admitting clients at request time is exactly its shape. The [Reviewed Client Software](https://github.com/mcguinness/draft-mcguinness-oauth-software-statement-issuance/blob/main/mcp/reviewed-client-software.mdx) profile applies the statement draft to MCP: authorization servers pull statements, desktop clients with loopback redirects are review-only, access tokens remain Bearer tokens as MCP requires, and the profile composes with Enterprise-Managed Authorization. Client verification has been discussed in MCP before, for example in [SEP-1289](https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1289).
+MCP recommends identifying clients by Client ID Metadata Document and has deprecated dynamic client registration, keeping it only for compatibility, so admitting clients at request time is exactly its shape. The [Reviewed Client Software](https://github.com/mcguinness/draft-mcguinness-oauth-software-statement-issuance/blob/main/mcp/reviewed-client-software.mdx) profile applies the statement draft to MCP: authorization servers pull statements, desktop clients with loopback redirects are review-only, access tokens remain Bearer tokens as MCP requires, and the profile composes with Enterprise-Managed Authorization. Client verification has been discussed in MCP before, for example in [SEP-1289](https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1289).
 
 ## Getting involved
 
