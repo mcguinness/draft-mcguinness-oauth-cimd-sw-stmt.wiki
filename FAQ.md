@@ -126,6 +126,10 @@ Another application on the same device can listen on a loopback redirect, so no 
 
 A statement asserts metadata by reference, through the digest, rather than by value. Statement signing keys are published in a dedicated key set, so an RFC 7591 server that does not implement these drafts cannot verify a statement and register a client with metadata taken from the request instead.
 
+### Why reuse the `software_statement` name for runtime presentation?
+
+Because the artifact is the same RFC 7591 software statement, carried to the same authorization server for the same purpose. The statement draft registers `software_statement` as an OAuth parameter for authorization and token requests, and the existing `software_statement` client metadata member is unaffected. A distinct name would make a client carry one artifact under two names, and a server would not recognize at the token endpoint what it accepts at the registration endpoint. Whether the media type keeps its generic name is a separate open question, tracked in [issue #54](https://github.com/mcguinness/draft-mcguinness-oauth-software-statement-issuance/issues/54).
+
 ### What do the drafts depend on?
 
 The statement and registration drafts depend on the OAuth working group drafts for Client ID Metadata Documents and the Identity Assertion Authorization Grant (used only for the `aud_tenant` claim), plus published RFCs including RFC 7591, RFC 8414, RFC 9126, and RFC 9449. Token Status List is a dependency of the status draft only, Deferred Token Response of the issuance draft only, and Attestation-Based Client Authentication of the attested-keys draft only.
