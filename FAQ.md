@@ -99,6 +99,17 @@ Existing statements stop matching. At request time, the authorization server eit
 
 The statement draft defines what a withdrawal does, not how it is published, so issuers and authorization servers can use whichever mechanism they support. Once an authorization server learns of a withdrawal, it stops admitting the client on that statement and refuses refresh for grants the statement opened unless the client supplies a replacement, until the mechanism reports otherwise. Expiry is the backstop for new admissions: a statement lapses at its expiry whether or not any mechanism is in use. For grants already open, a server can require a current statement on refresh, and the statement draft recommends doing so once the recorded statement has expired. Access tokens already issued run to their own expiry either way. The CIMD Software Statement Status draft defines one mechanism: [Token Status List](https://datatracker.ietf.org/doc/draft-ietf-oauth-status-list/), which authorization servers resolve, with optional Shared Signals events that tell them to check sooner.
 
+### What does each draft guarantee over the life of a grant?
+
+The phrase "requires a reviewed client" means different things depending on which drafts a deployment uses. Each draft sets a minimum; a server can be stricter, and registration and attested keys are deliberately stricter than the statement draft.
+
+| Draft | New admission | Refresh or renewal | Tokens already issued | On withdrawal |
+| --- | --- | --- | --- | --- |
+| Statement | A current statement (unexpired, not refused, not superseded), a matching digest, and presenter binding | The proven key is proved again and still in the document; requiring a current statement is local policy, recommended once the recorded statement has expired | Run to their own expiry | Once the server learns of it, new admission is refused, and refresh is refused unless a replacement accompanies it |
+| Registration | Registered metadata comes only from the reviewed document | The registration is valid only until its governing statement's effective expiry; a replacement renews it and re-derives its metadata | Run to their own expiry; outstanding grants are local policy | The registration stops being valid, as at expiry; a valid replacement restores it |
+| Status | A server resolving status refuses a statement whose status is `INVALID`, and applies its policy to other values | Status is consulted at refresh, as the statement draft recommends | Unaffected | Takes effect at the server's next resolution, which an event can bring forward; not immediate |
+| Attested keys | A current attestation of the installation's key, with the statement, at the pushed authorization request endpoint | Every refresh requires a current statement and a fresh attestation of the same key | DPoP-bound, and expire no later than the attestation accepted for the request | Redemption and refresh are refused; issued tokens run to their capped expiry |
+
 ### How does a statement reach the authorization server?
 
 In one of two ways. The client can present it in a token request or a pushed authorization request. Or the client's metadata document can name a `software_statements_uri` where its statements are published, and the authorization server fetches them itself, so the client sends nothing new. Either way the server validates the statement, compares its digest with the document it fetched, and admits the client without creating a registration.
@@ -131,7 +142,7 @@ Portability matters only if independent authorization servers want to rely on so
 
 ### Who issues statements?
 
-Any party that reviews client software and that authorization servers are willing to trust: a platform's marketplace or verified-client program, an enterprise security team, or a catalog of client software. The issuer is an authorization server role, so existing authorization server products can take it on. No issuer operates yet.
+Any party that reviews client software and that authorization servers are willing to trust: a platform's marketplace or verified-client program, an enterprise security team, or a catalog of client software. An existing authorization server can take the role. A reviewer that runs none signs statements and publishes a statement key set, whose URL trusting authorization servers record in their trust configuration; the status draft's withdrawal mechanism still assumes an authorization server issuer. No issuer operates yet.
 
 ### What does an authorization server need to implement?
 
