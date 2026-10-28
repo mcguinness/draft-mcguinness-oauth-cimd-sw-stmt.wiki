@@ -1,6 +1,6 @@
 # CIMD Software Statement Family
 
-Notes on the drafts in this repository. The drafts themselves, and their editor's copies, are linked from the [README](https://github.com/mcguinness/draft-mcguinness-oauth-software-statement-issuance#readme).
+Notes on the drafts in this repository. The drafts themselves, and their editor's copies, are linked from the [README](https://github.com/mcguinness/draft-mcguinness-oauth-cimd-sw-stmt#readme).
 
 ## Pages
 

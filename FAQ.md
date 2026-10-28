@@ -1,6 +1,6 @@
 # Frequently Asked Questions
 
-Common questions about the CIMD Software Statement drafts: what they are for, how they compare with existing OAuth work, and what deploying them involves. The answers describe the drafts as of October 2026. The drafts themselves are linked from the [README](https://github.com/mcguinness/draft-mcguinness-oauth-software-statement-issuance#readme).
+Common questions about the CIMD Software Statement drafts: what they are for, how they compare with existing OAuth work, and what deploying them involves. The answers describe the drafts as of October 2026. The drafts themselves are linked from the [README](https://github.com/mcguinness/draft-mcguinness-oauth-cimd-sw-stmt#readme).
 
 ## The basics
 
@@ -31,12 +31,12 @@ A signed JWT, issued by a party an authorization server trusts, that names a cli
 
 | Document | What it defines | Who needs it |
 | --- | --- | --- |
-| [CIMD Software Statement](https://mcguinness.github.io/draft-mcguinness-oauth-software-statement-issuance/draft-mcguinness-oauth-cimd-sw-stmt.html) | The statement, its validation, issuer trust, and admitting a client at request time on the strength of a statement | Every implementer. The other documents build on it. |
-| [CIMD Software Statement Registration](https://mcguinness.github.io/draft-mcguinness-oauth-software-statement-issuance/draft-mcguinness-oauth-cimd-sw-stmt-registration.html) | Consuming a statement in an RFC 7591 registration, bounding the registration by the statement's expiry, and renewing it | Authorization servers that register clients dynamically |
-| [CIMD Software Statement Issuance](https://mcguinness.github.io/draft-mcguinness-oauth-software-statement-issuance/draft-mcguinness-oauth-cimd-sw-stmt-issuance.html) | How a client obtains a statement: token exchange, a redirect flow, and asynchronous review | Issuers that want an interoperable issuance flow |
-| [CIMD Software Statement Status](https://mcguinness.github.io/draft-mcguinness-oauth-software-statement-issuance/draft-mcguinness-oauth-cimd-sw-stmt-status.html) | Token Status List as one way to withdraw a statement before it expires, with optional Shared Signals events so that servers check sooner | Deployments that withdraw reviews before they expire |
-| [CIMD Software Statement Attested Keys](https://mcguinness.github.io/draft-mcguinness-oauth-software-statement-issuance/draft-mcguinness-oauth-cimd-sw-stmt-attested.html) | An extension in which an attester the authorization server trusts vouches for an installation's key, so a native application with loopback redirects can be admitted through PAR | Deployments admitting native applications, typically on managed devices |
-| [Reviewed Client Software](https://github.com/mcguinness/draft-mcguinness-oauth-software-statement-issuance/blob/main/mcp/reviewed-client-software.mdx) | A profile of the statement draft for Model Context Protocol authorization servers | MCP deployments |
+| [CIMD Software Statement](https://mcguinness.github.io/draft-mcguinness-oauth-cimd-sw-stmt/draft-mcguinness-oauth-cimd-sw-stmt.html) | The statement, its validation, issuer trust, and admitting a client at request time on the strength of a statement | Every implementer. The other documents build on it. |
+| [CIMD Software Statement Registration](https://mcguinness.github.io/draft-mcguinness-oauth-cimd-sw-stmt/draft-mcguinness-oauth-cimd-sw-stmt-registration.html) | Consuming a statement in an RFC 7591 registration, bounding the registration by the statement's expiry, and renewing it | Authorization servers that register clients dynamically |
+| [CIMD Software Statement Issuance](https://mcguinness.github.io/draft-mcguinness-oauth-cimd-sw-stmt/draft-mcguinness-oauth-cimd-sw-stmt-issuance.html) | How a client obtains a statement: token exchange, a redirect flow, and asynchronous review | Issuers that want an interoperable issuance flow |
+| [CIMD Software Statement Status](https://mcguinness.github.io/draft-mcguinness-oauth-cimd-sw-stmt/draft-mcguinness-oauth-cimd-sw-stmt-status.html) | Token Status List as one way to withdraw a statement before it expires, with optional Shared Signals events so that servers check sooner | Deployments that withdraw reviews before they expire |
+| [CIMD Software Statement Attested Keys](https://mcguinness.github.io/draft-mcguinness-oauth-cimd-sw-stmt/draft-mcguinness-oauth-cimd-sw-stmt-attested.html) | An extension in which an attester the authorization server trusts vouches for an installation's key, so a native application with loopback redirects can be admitted through PAR | Deployments admitting native applications, typically on managed devices |
+| [Reviewed Client Software](https://github.com/mcguinness/draft-mcguinness-oauth-cimd-sw-stmt/blob/main/mcp/reviewed-client-software.mdx) | A profile of the statement draft for Model Context Protocol authorization servers | MCP deployments |
 
 Only the first is required. The others are optional and depend on it, not the other way round.
 
@@ -63,7 +63,7 @@ An allowlist records a local decision at one authorization server. It does not s
 
 ### How does it differ from OpenID Federation trust marks?
 
-[OpenID Federation](https://openid.net/specs/openid-federation-1_0.html) conveys trust through chains that both parties join, and the metadata a consumer applies is derived by policy along the chain. A software statement needs no federation: each authorization server configures the issuers it trusts. And because a statement binds the document's exact bytes, the reviewed document is the metadata. The two can work together, with a federation supplying issuer trust; the [Federation sketch](https://github.com/mcguinness/draft-mcguinness-oauth-software-statement-issuance/blob/main/sketches/openid-federation-sketch.md) describes how. Deployments that already operate a federation may find its own mechanisms sufficient.
+[OpenID Federation](https://openid.net/specs/openid-federation-1_0.html) conveys trust through chains that both parties join, and the metadata a consumer applies is derived by policy along the chain. A software statement needs no federation: each authorization server configures the issuers it trusts. And because a statement binds the document's exact bytes, the reviewed document is the metadata. The two can work together, with a federation supplying issuer trust; the [Federation sketch](https://github.com/mcguinness/draft-mcguinness-oauth-cimd-sw-stmt/blob/main/sketches/openid-federation-sketch.md) describes how. Deployments that already operate a federation may find its own mechanisms sufficient.
 
 ### How does it relate to Attestation-Based Client Authentication?
 
@@ -128,7 +128,7 @@ A statement asserts metadata by reference, through the digest, rather than by va
 
 ### Why reuse the `software_statement` name for runtime presentation?
 
-Because the artifact is the same RFC 7591 software statement, carried to the same authorization server for the same purpose. The statement draft registers `software_statement` as an OAuth parameter for authorization and token requests, and the existing `software_statement` client metadata member is unaffected. A distinct name would make a client carry one artifact under two names, and a server would not recognize at the token endpoint what it accepts at the registration endpoint. Whether the media type keeps its generic name is a separate open question, tracked in [issue #54](https://github.com/mcguinness/draft-mcguinness-oauth-software-statement-issuance/issues/54).
+Because the artifact is the same RFC 7591 software statement, carried to the same authorization server for the same purpose. The statement draft registers `software_statement` as an OAuth parameter for authorization and token requests, and the existing `software_statement` client metadata member is unaffected. A distinct name would make a client carry one artifact under two names, and a server would not recognize at the token endpoint what it accepts at the registration endpoint. Whether the media type keeps its generic name is a separate open question, tracked in [issue #54](https://github.com/mcguinness/draft-mcguinness-oauth-cimd-sw-stmt/issues/54).
 
 ### What do the drafts depend on?
 
@@ -158,7 +158,7 @@ Host its Client ID Metadata Document as CIMD already requires, declaring `token_
 
 ### How does this apply to MCP?
 
-MCP recommends identifying clients by Client ID Metadata Document and has deprecated dynamic client registration, keeping it only for compatibility, so admitting clients at request time is exactly its shape. The [Reviewed Client Software](https://github.com/mcguinness/draft-mcguinness-oauth-software-statement-issuance/blob/main/mcp/reviewed-client-software.mdx) profile applies the statement draft to MCP: authorization servers pull statements, desktop clients with loopback redirects are review-only, access tokens remain Bearer tokens as MCP requires, and the profile composes with Enterprise-Managed Authorization. Client verification has been discussed in MCP before, for example in [SEP-1289](https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1289).
+MCP recommends identifying clients by Client ID Metadata Document and has deprecated dynamic client registration, keeping it only for compatibility, so admitting clients at request time is exactly its shape. The [Reviewed Client Software](https://github.com/mcguinness/draft-mcguinness-oauth-cimd-sw-stmt/blob/main/mcp/reviewed-client-software.mdx) profile applies the statement draft to MCP: authorization servers pull statements, desktop clients with loopback redirects are review-only, access tokens remain Bearer tokens as MCP requires, and the profile composes with Enterprise-Managed Authorization. Client verification has been discussed in MCP before, for example in [SEP-1289](https://github.com/modelcontextprotocol/modelcontextprotocol/issues/1289).
 
 ## Getting involved
 
@@ -174,4 +174,4 @@ For the working drafts:
 
 ### How can I give feedback?
 
-Open an issue or pull request in [this repository](https://github.com/mcguinness/draft-mcguinness-oauth-software-statement-issuance/issues). Once the drafts are submitted, discussion will move to the IETF OAuth working group mailing list.
+Open an issue or pull request in [this repository](https://github.com/mcguinness/draft-mcguinness-oauth-cimd-sw-stmt/issues). Once the drafts are submitted, discussion will move to the IETF OAuth working group mailing list.
