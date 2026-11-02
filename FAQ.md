@@ -1,6 +1,6 @@
 # Frequently Asked Questions
 
-Common questions about the CIMD Software Statement drafts: what they are for, how they compare with existing OAuth work, and what deploying them involves. The answers describe the drafts as of October 2026. The drafts themselves are linked from the [README](https://github.com/mcguinness/draft-mcguinness-oauth-cimd-sw-stmt#readme).
+Common questions about the CIMD Software Statement drafts: what they are for, how they compare with existing OAuth work, and what deploying them involves. The answers describe the -00 revisions submitted on 2 November 2026, and the working drafts as of that date. The drafts themselves are linked from the [README](https://github.com/mcguinness/draft-mcguinness-oauth-cimd-sw-stmt#readme).
 
 ## The basics
 
@@ -31,18 +31,18 @@ A signed JWT, issued by a party an authorization server trusts, that names a cli
 
 | Document | What it defines | Who needs it |
 | --- | --- | --- |
-| [CIMD Software Statement](https://mcguinness.github.io/draft-mcguinness-oauth-cimd-sw-stmt/draft-mcguinness-oauth-cimd-sw-stmt.html) | The statement, its validation, issuer trust, and admitting a client at request time on the strength of a statement | Every implementer. The other documents build on it. |
-| [CIMD Software Statement Registration](https://mcguinness.github.io/draft-mcguinness-oauth-cimd-sw-stmt/draft-mcguinness-oauth-cimd-sw-stmt-registration.html) | Consuming a statement in an RFC 7591 registration, bounding the registration by the statement's expiry, and renewing it | Authorization servers that register clients dynamically |
+| [CIMD Software Statement](https://datatracker.ietf.org/doc/draft-mcguinness-oauth-cimd-sw-stmt/) | The statement, its validation, issuer trust, and admitting a client at request time on the strength of a statement | Every implementer. The other documents build on it. |
+| [CIMD Software Statement Registration](https://datatracker.ietf.org/doc/draft-mcguinness-oauth-cimd-sw-stmt-registration/) | Consuming a statement in an RFC 7591 registration, bounding the registration by the statement's expiry, and renewing it | Authorization servers that register clients dynamically |
 | [CIMD Software Statement Issuance](https://mcguinness.github.io/draft-mcguinness-oauth-cimd-sw-stmt/draft-mcguinness-oauth-cimd-sw-stmt-issuance.html) | How a client obtains a statement: token exchange, a redirect flow, and asynchronous review | Issuers that want an interoperable issuance flow |
-| [CIMD Software Statement Status](https://mcguinness.github.io/draft-mcguinness-oauth-cimd-sw-stmt/draft-mcguinness-oauth-cimd-sw-stmt-status.html) | Token Status List as one way to withdraw a statement before it expires, with optional Shared Signals events so that servers check sooner | Deployments that withdraw reviews before they expire |
-| [CIMD Software Statement Attested Keys](https://mcguinness.github.io/draft-mcguinness-oauth-cimd-sw-stmt/draft-mcguinness-oauth-cimd-sw-stmt-attested.html) | An extension in which an attester the authorization server trusts vouches for an installation's key, so a native application with loopback redirects can be admitted through PAR | Deployments admitting native applications, typically on managed devices |
+| [CIMD Software Statement Lifecycle](https://datatracker.ietf.org/doc/draft-mcguinness-oauth-cimd-sw-stmt-lifecycle/) | Withdrawal and refusal records, supersession of earlier statements, and requiring and replacing a statement on refresh, with Token Status List as one withdrawal mechanism and optional Shared Signals events so that servers check sooner | Deployments whose reviews can change before earlier statements expire, and the attested-keys draft |
+| [CIMD Software Statement Attested Instance Keys](https://mcguinness.github.io/draft-mcguinness-oauth-cimd-sw-stmt/draft-mcguinness-oauth-cimd-sw-stmt-attested.html) | An extension in which an attester the authorization server trusts vouches for an installation's key, so a native application with loopback redirects can be admitted through PAR | Deployments admitting native applications, typically on managed devices |
 | [Reviewed Client Software](https://github.com/mcguinness/draft-mcguinness-oauth-cimd-sw-stmt/blob/main/mcp/reviewed-client-software.mdx) | A profile of the statement draft for Model Context Protocol authorization servers | MCP deployments |
 
 Only the first is required. The others are optional and depend on it, not the other way round.
 
 ### What is the status of the drafts?
 
-They are individual Internet-Drafts in preparation and have not yet been submitted to the IETF. The statement and registration drafts are planned for submission; the issuance, status, and attested-keys drafts are working drafts for now. The editor's copies are rebuilt from this repository on every change. The MCP profile is written for proposal to MCP's authorization extensions repository. There are no deployments yet.
+The statement, registration, and lifecycle drafts were submitted to the IETF as individual Internet-Drafts on 2 November 2026; the table above links their Datatracker pages. They are not working group documents. The issuance and attested-keys drafts are working drafts kept in this repository for discussion. The editor's copies are rebuilt from this repository on every change, so they can be ahead of the submitted revisions. The MCP profile is written for proposal to MCP's authorization extensions repository. There are no deployments yet.
 
 ## How it compares
 
@@ -59,11 +59,11 @@ These are the predecessors the drafts build on. Existing specifications provide 
 
 ### Isn't this just CIMD with an allowlist?
 
-An allowlist records a local decision at one authorization server. It does not say which version of the document was approved, it does not travel to other servers, and it cannot be withdrawn anywhere but locally. A statement binds the review to the exact bytes reviewed, is accepted wherever its issuer is trusted, and can be withdrawn before it expires, for example through a status list. CIMD already allows a software statement inside the document (Section 4.3), but a statement there cannot bind the review to the bytes that carry it, since its digest would have to cover itself. These drafts keep the statement outside the document and define what it asserts and how a server enforces it.
+An allowlist records a local decision at one authorization server. It does not say which version of the document was approved, it does not travel to other servers, and it cannot be withdrawn anywhere but locally. A statement binds the review to the exact bytes reviewed, is accepted wherever its issuer is trusted, and, at servers that implement the lifecycle draft, can be withdrawn before it expires, for example through a status list. CIMD already allows a software statement inside the document (Section 4.3), but a statement there cannot bind the review to the bytes that carry it, since its digest would have to cover itself. These drafts keep the statement outside the document and define what it asserts and how a server enforces it.
 
 ### How does it differ from OpenID Federation trust marks?
 
-[OpenID Federation](https://openid.net/specs/openid-federation-1_0.html) conveys trust through chains that both parties join, and the metadata a consumer applies is derived by policy along the chain. A software statement needs no federation: each authorization server configures the issuers it trusts. And because a statement binds the document's exact bytes, the reviewed document is the metadata. The two can work together, with a federation supplying issuer trust; the [Federation sketch](https://github.com/mcguinness/draft-mcguinness-oauth-cimd-sw-stmt/blob/main/sketches/openid-federation-sketch.md) describes how. Deployments that already operate a federation may find its own mechanisms sufficient.
+[OpenID Federation](https://openid.net/specs/openid-federation-1_0.html) resolves an entity's metadata through a trust chain, applying metadata policy along it, and a Trust Mark is a signed statement about an entity; Section 17.5 permits Trust Marks whose accreditation authority is established out of band. A software statement depends on no federation metadata resolution: each authorization server configures the issuers it trusts. And because a statement binds the document's exact bytes, the reviewed document is the metadata. The two can work together, with a federation supplying issuer trust; the [Federation sketch](https://github.com/mcguinness/draft-mcguinness-oauth-cimd-sw-stmt/blob/main/sketches/openid-federation-sketch.md) describes how. Deployments that already operate a federation may find its own mechanisms sufficient.
 
 ### How does it relate to Attestation-Based Client Authentication?
 
@@ -97,7 +97,7 @@ Existing statements stop matching. At request time, the authorization server eit
 
 ### How is a review withdrawn?
 
-The statement draft defines what a withdrawal does, not how it is published, so issuers and authorization servers can use whichever mechanism they support. Once an authorization server learns of a withdrawal, it stops admitting the client on that statement and refuses refresh for grants the statement opened unless the client supplies a replacement, until the mechanism reports otherwise. Expiry is the backstop for new admissions: a statement lapses at its expiry whether or not any mechanism is in use. For grants already open, a server can require a current statement on refresh, and the statement draft recommends doing so once the recorded statement has expired. Access tokens already issued run to their own expiry either way. The CIMD Software Statement Status draft defines one mechanism: [Token Status List](https://datatracker.ietf.org/doc/draft-ietf-oauth-status-list/), which authorization servers resolve, with optional Shared Signals events that tell them to check sooner.
+Through the lifecycle draft. The statement draft alone defines no withdrawal: a statement is acceptable until it expires, and its expiry ends no grant already opened. An authorization server that implements the lifecycle draft and learns of a withdrawal keeps a refusal record for the statement. It then stops admitting and registering clients on that statement, a registration the statement governs stops being valid, and a grant that records it cannot be refreshed unless the client supplies a later statement in its place, offered in the refresh request or, at a server that supports pull, pulled by the server. The lifecycle draft also recommends requiring a replacement on refresh once the recorded statement has expired. Separately, once a server accepts a later statement from the same issuer about the same software, earlier ones are superseded there for new grants and registrations, in each use the later statement permits, while grants already open on them continue. Access tokens already issued run to their own expiry either way. The lifecycle draft defines one withdrawal mechanism, a profile of [Token Status List](https://datatracker.ietf.org/doc/draft-ietf-oauth-status-list/) that authorization servers resolve on their own schedule, with optional Shared Signals events that tell them to check sooner. Expiry remains the backstop for new admissions and registrations, since no withdrawal mechanism extends a statement past its expiry. For grants already open, expiry ends refresh only where the server requires a current statement.
 
 ### What does each draft guarantee over the life of a grant?
 
@@ -105,10 +105,10 @@ The phrase "requires a reviewed client" means different things depending on whic
 
 | Draft | New admission | Refresh or renewal | Tokens already issued | On withdrawal |
 | --- | --- | --- | --- | --- |
-| Statement | A current statement (unexpired, not refused, not superseded), a matching digest, and presenter binding | The proven key is proved again and still in the document; requiring a current statement is local policy, recommended once the recorded statement has expired | Run to their own expiry | Once the server learns of it, new admission is refused, and refresh is refused unless a replacement accompanies it |
-| Registration | Registered metadata comes only from the reviewed document | The registration is valid only until its governing statement's effective expiry; a replacement renews it and re-derives its metadata | Run to their own expiry; outstanding grants are local policy | The registration stops being valid, as at expiry; a valid replacement restores it |
-| Status | A server resolving status refuses a statement whose status is `INVALID`, and applies its policy to other values | Status is consulted at refresh, as the statement draft recommends | Unaffected | Takes effect at the server's next resolution, which an event can bring forward; not immediate |
-| Attested keys | A current attestation of the installation's key, with the statement, at the pushed authorization request endpoint | Every refresh requires a current statement and a fresh attestation of the same key | DPoP-bound, and expire no later than the attestation accepted for the request | Redemption and refresh are refused; issued tokens run to their capped expiry |
+| Statement | An unexpired statement from a trusted issuer, a matching digest, and presenter binding | The proven key is proved again and, except for a public client, is still in the served document; no statement is evaluated | Run to their own expiry | Not defined; see Lifecycle |
+| Registration | Registered metadata comes only from the reviewed document | The registration is valid until its governing statement ceases to be current, at the latest at its effective expiry; after that, authorization, token, pushed authorization, and update requests under it are rejected unless they deliver a replacement, which renews it and re-derives its metadata | Run to their own expiry | At a server that implements the lifecycle draft, the registration stops being valid, as at expiry; a valid replacement restores it |
+| Lifecycle | A statement covered by a refusal record, or older than the server's `iat` floor for its use, is rejected | A replacement is needed when the recorded statement is refused, or has expired and either the server requires a current statement (recommended) or a required issuer covers the client; the client offers one or, if the server supports pull, the server pulls one. If a required issuer covers the client and the recorded statement is another issuer's, refresh is rejected | Unaffected | Takes effect when the server next resolves status, which an event can bring forward; not immediate |
+| Attested keys | A current attestation of the installation's key, with the statement, at the pushed authorization request endpoint | Every refresh requires a current statement and a fresh attestation of the same key | DPoP-bound, and expire no later than the attestation accepted for the request | Redemption is refused, and refresh unless a replacement is accepted; issued tokens run to their capped expiry |
 
 ### How does a statement reach the authorization server?
 
@@ -120,7 +120,7 @@ Within limits the drafts state. A confidential client must prove possession of a
 
 ### What about desktop and native apps that redirect to localhost?
 
-Another application on the same device can listen on a loopback redirect, so no review can be attributed to the application presenting it. RFC 8252 (Section 8.6) describes the same impersonation risk for native apps, and names claimed `https` redirects as one measure that can prove a native client's identity. For such clients a statement is review-only: the authorization server treats the client as unreviewed and does not present the review to users as an assurance. Clients with `https` redirection URIs on a non-loopback host are bound as described above. The attested-keys draft admits a loopback application where an attester the authorization server trusts vouches for the installation's key, which is available today mainly on managed devices.
+Another application on the same device can listen on a loopback redirect, so no review can be attributed to the application presenting it. RFC 8252 (Section 8.6) describes the same impersonation risk for native apps, and names claimed `https` redirects as one measure that can prove a native client's identity. For such clients a statement is review-only: it counts for nothing in admission. Unless the server rejects the presentation, the request proceeds as one presenting no statement, under the server's policy for clients it has not reviewed, and the server ought not to present the review to users as an assurance. Clients with `https` redirection URIs on a non-loopback host are bound as described above. The attested-keys draft admits a loopback application where an attester the authorization server trusts vouches for the installation's key, which is available today mainly on managed devices.
 
 ### Why does a statement carry no client metadata, when RFC 7591 says a statement asserts metadata?
 
@@ -132,7 +132,7 @@ Because the artifact is the same RFC 7591 software statement, carried to the sam
 
 ### What do the drafts depend on?
 
-The statement and registration drafts depend on the OAuth working group drafts for Client ID Metadata Documents and the Identity Assertion Authorization Grant (used only for the `aud_tenant` claim), plus published RFCs including RFC 7591, RFC 8414, RFC 9126, and RFC 9449. Token Status List is a dependency of the status draft only, Deferred Token Response of the issuance draft only, and Attestation-Based Client Authentication of the attested-keys draft only.
+The statement draft depends on the OAuth working group drafts for Client ID Metadata Documents and the Identity Assertion Authorization Grant (used only for the `aud_tenant` claim), plus published RFCs including RFC 7591, RFC 8414, RFC 9126, and RFC 9449. The registration draft adds RFC 7592 and RFC 9700. The lifecycle draft also depends on the registration draft, and adds Token Status List, the OpenID Shared Signals Framework, and the Security Event Token RFCs. The attested-keys draft depends on the lifecycle draft and on Attestation-Based Client Authentication, and Deferred Token Response is a dependency of the issuance draft only.
 
 ## Deployment
 
@@ -146,11 +146,11 @@ Portability matters only if independent authorization servers want to rely on so
 
 ### Who issues statements?
 
-Any party that reviews client software and that authorization servers are willing to trust: a platform's marketplace or verified-client program, an enterprise security team, or a catalog of client software. An existing authorization server can take the role. A reviewer that runs none signs statements and publishes a statement key set, whose URL trusting authorization servers record in their trust configuration; the status draft's withdrawal mechanism still assumes an authorization server issuer. No issuer operates yet.
+Any party that reviews client software and that authorization servers are willing to trust: a platform's marketplace or verified-client program, an enterprise security team, or a catalog of client software. An existing authorization server can take the role. A reviewer that runs none signs statements and publishes a statement key set, whose URL trusting authorization servers record in their trust configuration. For the lifecycle draft's Token Status List profile, they record its Status List key set URL the same way. No issuer operates yet.
 
 ### What does an authorization server need to implement?
 
-A configured list of trusted issuers, each with its statement key set and the client identifier namespaces it may vouch for; statement validation; retrieval of the client's metadata document and comparison with the statement's digest; presenter binding; and, optionally, a withdrawal mechanism such as Token Status List, and the registration and pull mechanisms.
+A configured list of trusted issuers, each with its statement key set and the client identifier namespaces it may vouch for; statement validation; retrieval of the client's metadata document and comparison with the statement's digest; and presenter binding. A server that admits clients at request time must accept statements presented in token and pushed authorization requests. Fetching statements from the client's `software_statements_uri` is optional, and a server that does so advertises `software_statement_pull_supported`. A server that consumes statements only at registration implements the registration draft and need not support runtime presentation. Without the registration draft, a server rejects these statements in registration requests. Withdrawal, supersession, and refresh replacement come from the lifecycle draft, whose servers advertise `software_statement_replacement_supported`.
 
 ### What does a client need to do?
 
@@ -164,14 +164,13 @@ MCP recommends identifying clients by Client ID Metadata Document and has deprec
 
 ### What would move this forward?
 
-An end-to-end interoperability test: one real reviewer issuing statements, two independently implemented authorization servers consuming them, and a demonstration of admission, metadata replacement, and withdrawal. If you operate a reviewer, a marketplace, or an authorization server and want to take part, please open an issue.
+An end-to-end interoperability test: one real reviewer issuing statements, two independently implemented authorization servers consuming them, and a demonstration of admission, metadata replacement, and withdrawal. If you operate a reviewer, a marketplace, or an authorization server and want to take part, please comment on [issue #134](https://github.com/mcguinness/draft-mcguinness-oauth-cimd-sw-stmt/issues/134), which tracks implementation and deployment evidence.
 
 For the working drafts:
 
-* Status is optional. Deployments that cannot accept a withdrawal taking effect only at expiry would establish the need for it.
 * Issuance can wait for independent issuer implementations, since consuming statements interoperates even when reviewers use different issuance workflows.
 * Attested keys needs practical evidence that attesters and protected key use deliver the assurance the draft assumes.
 
 ### How can I give feedback?
 
-Open an issue or pull request in [this repository](https://github.com/mcguinness/draft-mcguinness-oauth-cimd-sw-stmt/issues). Once the drafts are submitted, discussion will move to the IETF OAuth working group mailing list.
+Comments on the submitted drafts are welcome on the IETF OAuth working group mailing list, [oauth@ietf.org](mailto:oauth@ietf.org) ([archive](https://mailarchive.ietf.org/arch/browse/oauth/)). Issues and pull requests in [this repository](https://github.com/mcguinness/draft-mcguinness-oauth-cimd-sw-stmt/issues) are also welcome, especially for the working drafts.
